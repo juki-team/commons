@@ -1,4 +1,4 @@
-import { MAX_DATE, MIN_DATE } from '../constants/index.js';
+import { DEFAULT_CONTEST_PENALTY_VERDICTS, MAX_DATE, MIN_DATE } from '../constants/index.js';
 import { ContestSettings } from '../types/index.js';
 
 export const isEndlessContest = (settings: Pick<ContestSettings, 'startsAt' | 'frozenAt' | 'silencedAt' | 'endsAt' | 'penalty'> | undefined) => {
@@ -15,6 +15,11 @@ export const isGlobalContest = (settings: Pick<ContestSettings, 'startsAt' | 'fr
     && settings?.silencedAt === 0
     && settings?.endsAt === 0
     && settings?.penalty === 0;
+};
+
+// the verdicts that count as an attempt and add the penalty: the ones of the contest, or the default when it has none
+export const getContestPenaltyVerdicts = (settings: Pick<ContestSettings, 'penaltyVerdicts'> | undefined) => {
+  return settings?.penaltyVerdicts ?? DEFAULT_CONTEST_PENALTY_VERDICTS;
 };
 
 export const isPastContest = (settings: Pick<ContestSettings, 'endsAt'> | undefined) => {

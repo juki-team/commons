@@ -1,6 +1,6 @@
 import { CodeLanguage, EntityStatus } from './commons.js';
 import { EntityMembers } from './entity.js';
-import { Judge } from './judge.js';
+import { Judge, ProblemVerdict } from './judge.js';
 import { UserBasicInfo } from './users.js';
 
 export enum ContestStatus {
@@ -80,6 +80,9 @@ export type ContestSettings = {
   numberJudgeValidations: number,
   languages: CodeLanguage[],
   penalty: number,
+  // verdicts that count as an attempt and add the penalty (ICPC: a compilation error does not); missing: the default,
+  // read it with getContestPenaltyVerdicts
+  penaltyVerdicts?: ProblemVerdict[],
   timeToSolve: number,
   startsAt: number,
   frozenAt: number,

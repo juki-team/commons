@@ -1,4 +1,25 @@
-import { ContestRole, ContestStatus, Role } from '../types/index.js';
+import { ContestRole, ContestStatus, ProblemVerdict, Role } from '../types/index.js';
+
+// the verdicts a contest can choose to count as an attempt with penalty
+export const CONTEST_PENALTY_VERDICTS_OPTIONS: ProblemVerdict[] = [
+  ProblemVerdict.WA,
+  ProblemVerdict.TLE,
+  ProblemVerdict.MLE,
+  ProblemVerdict.RE,
+  ProblemVerdict.PE,
+  ProblemVerdict.PA,
+  ProblemVerdict.CE,
+];
+
+// every one but the compilation error, as in the ICPC
+export const DEFAULT_CONTEST_PENALTY_VERDICTS: ProblemVerdict[] = [
+  ProblemVerdict.WA,
+  ProblemVerdict.TLE,
+  ProblemVerdict.MLE,
+  ProblemVerdict.RE,
+  ProblemVerdict.PE,
+  ProblemVerdict.PA,
+];
 
 export const CONTEST_STATUS: {
   [key in ContestStatus]: {
