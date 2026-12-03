@@ -1,6 +1,6 @@
 {
   "name": "@juki-team/commons",
-  "version": "0.1.51",
+  "version": "0.1.52",
   "packageManager": "pnpm@12.16.1",
   "author": "juki-team",
   "license": "MIT",
