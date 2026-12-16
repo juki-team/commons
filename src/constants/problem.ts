@@ -55,7 +55,14 @@ export const PROBLEM_TYPE: { [key in ProblemType]: { value: ProblemType, label: 
       + 'The output produced by the contestant\'s program is then compared to the correct output using a simple diff algorithm.',
   },
   [ProblemType.INTERACTIVE]: {
-    value: ProblemType.INTERACTIVE, label: 'interactive', description: 'developing..',
+    value: ProblemType.INTERACTIVE,
+    label: 'interactive',
+    description: 'The contestant submit a single source code in one of the allowed programming languages. '
+      + 'The resulting user\'s executable talks with the interactor of the problem: what it prints is the input of the interactor, '
+      + 'and what the interactor prints is its input. '
+      + 'The problem editor save the interactor, a single source code in C++ 20 that can include testlib.h, as on Codeforces. '
+      + 'The interactor reads the judge input filepath argv[1], can write a result filepath argv[2] and read the judge output filepath argv[3]. '
+      + 'Its exit code is the verdict: 0 accepted, 1 wrong answer, 2 presentation error, 16 + x partial accepted with x points (testlib _pc(x)).',
   },
   [ProblemType.DYNAMIC]: {
     value: ProblemType.DYNAMIC,
