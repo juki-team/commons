@@ -3,6 +3,7 @@ export * from './code.js';
 export * from './comments.js';
 export * from './organization.js';
 export * from './contest.js';
+export * from './contest-staff.js';
 export * from './course.js';
 export * from './entity.js';
 export * from './excalidraw.js';

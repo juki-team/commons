@@ -1,6 +1,7 @@
 import {
   ContestBaseDocument,
   ContestEventAction,
+  ContestParticipantData,
   ContestProblemPrerequisite,
   ContestProblem,
   ContestSettings,
@@ -11,7 +12,7 @@ import {
   ProblemStatement,
   TextLanguage,
 } from '../types/index.js';
-import { EntityMembersDto, EntityMembersWithTimestampsResponseDto } from './entity.js';
+import { DocumentMemberWithTimestampsResponseDto, EntityMembersDto, EntityMembersWithTimestampsResponseDto } from './entity.js';
 import {
   EntityOrganizationSummaryListResponseDto,
   EntityOrganizationSystemSummaryListResponseDto,
@@ -29,8 +30,10 @@ export interface UpsertContestProblemDto extends Omit<ContestProblem, 'id' | 'pr
   prerequisites: UpsertContestProblemPrerequisiteDto,
 }
 
-export interface UpsertContestDto extends Omit<ContestBaseDocument, 'key' | 'members' | 'problems' | 'settings' | 'events'> {
+export interface UpsertContestDto extends Omit<ContestBaseDocument, 'key' | 'members' | 'problems' | 'settings' | 'events' | 'staff'> {
   members: EntityMembersDto,
+  // user ids of the staff of the contest; missing: unchanged
+  staff?: string[],
   problems: { [key: string]: UpsertContestProblemDto },
   settings: Omit<ContestSettings, 'locked'>,
 }
@@ -107,6 +110,9 @@ export interface ContestDataResponseDto extends Omit<ContestSummaryListResponseD
 
 export interface ContestMembersResponseDto {
   members: EntityMembersWithTimestampsResponseDto,
+  staff?: { [key: string]: DocumentMemberWithTimestampsResponseDto },
+  // by participant (user or team) id, only for the administrators and managers of the contest
+  participantsData?: Record<string, ContestParticipantData>,
 }
 
 export interface ContestClarificationsResponseDto {

@@ -4,6 +4,7 @@ export * from './comments.js';
 export * from './commons.js';
 export * from './organization.js';
 export * from './contest.js';
+export * from './contest-staff.js';
 export * from './course.js';
 export * from './entity.js';
 export * from './excalidraw.js';

@@ -1,4 +1,11 @@
-import { ContestRole, ContestStatus, ProblemVerdict, Role } from '../types/index.js';
+import {
+  ContestRole,
+  ContestStaffTaskAction,
+  ContestStaffTaskStatus,
+  ContestStatus,
+  ProblemVerdict,
+  Role,
+} from '../types/index.js';
 
 // the verdicts a contest can choose to count as an attempt with penalty
 export const CONTEST_PENALTY_VERDICTS_OPTIONS: ProblemVerdict[] = [
@@ -54,4 +61,36 @@ export const CONTEST_ROLE: { [key in ContestRole]: { value: ContestRole, label: 
   [Role.MASTER]: { value: Role.MASTER, label: 'master', level: 2 },
   [Role.ADMIN]: { value: Role.ADMIN, label: 'admin', level: 1 },
   [Role.SUPER_ADMIN]: { value: Role.SUPER_ADMIN, label: 'super admin', level: 0 },
+};
+
+// the lifecycle of a staff task: the statuses an action can be applied on and the status it leaves. The API applies it
+// atomically (compare-and-set on the status), so two staff members can not take the same task
+export const CONTEST_STAFF_TASK_TRANSITIONS: {
+  [key in ContestStaffTaskAction]: { from: ContestStaffTaskStatus[], to: ContestStaffTaskStatus, onlyJudges: boolean }
+} = {
+  [ContestStaffTaskAction.TAKE]: {
+    from: [ ContestStaffTaskStatus.PENDING ],
+    to: ContestStaffTaskStatus.IN_PROGRESS,
+    onlyJudges: false,
+  },
+  [ContestStaffTaskAction.RELEASE]: {
+    from: [ ContestStaffTaskStatus.IN_PROGRESS ],
+    to: ContestStaffTaskStatus.PENDING,
+    onlyJudges: false,
+  },
+  [ContestStaffTaskAction.COMPLETE]: {
+    from: [ ContestStaffTaskStatus.IN_PROGRESS ],
+    to: ContestStaffTaskStatus.DONE,
+    onlyJudges: false,
+  },
+  [ContestStaffTaskAction.CANCEL]: {
+    from: [ ContestStaffTaskStatus.PENDING, ContestStaffTaskStatus.IN_PROGRESS ],
+    to: ContestStaffTaskStatus.CANCELLED,
+    onlyJudges: true,
+  },
+  [ContestStaffTaskAction.REOPEN]: {
+    from: [ ContestStaffTaskStatus.CANCELLED ],
+    to: ContestStaffTaskStatus.PENDING,
+    onlyJudges: true,
+  },
 };

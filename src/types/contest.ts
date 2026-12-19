@@ -1,5 +1,6 @@
 import { CodeLanguage, EntityStatus } from './commons.js';
-import { EntityMembers } from './entity.js';
+import { ContestParticipantData } from './contest-staff.js';
+import { EntityMembers, EntityUsersMemberUserData } from './entity.js';
 import { Judge, ProblemVerdict } from './judge.js';
 import { UserBasicInfo } from './users.js';
 
@@ -50,6 +51,8 @@ export type ContestUser = {
   isParticipant: boolean,
   isGuest: boolean,
   isSpectator: boolean,
+  // a member of the staff of the contest (see ContestBaseDocument.staff); missing: false
+  isStaff?: boolean,
 };
 
 export enum ContestProblemPrerequisiteType {
@@ -68,6 +71,8 @@ export type ContestProblem = {
   index: string,
   points: number,
   color: string,
+  // the name of the balloon color, the runners pick the balloons by name ("Red", "Light blue"), not by the hex value
+  colorName?: string,
   startsAt: number,
   endsAt: number,
   prerequisites: ContestProblemPrerequisite[],
@@ -90,6 +95,10 @@ export type ContestSettings = {
   endsAt: number,
   scoreboardLocked: boolean,
   upsolvingEnabled: boolean,
+  // the staff task queue (see contest-staff.ts); missing: false, read them with getContestStaffSettings
+  staffEnabled?: boolean,
+  // a BALLOON task on the first accepted of every participant on every problem (needs staffEnabled)
+  balloonsEnabled?: boolean,
 };
 
 export type MemberUserData = {
@@ -113,6 +122,11 @@ export enum ContestEventAction {
   ENABLE_UPSOLVING = 'ENABLE_UPSOLVING',
   DISABLE_UPSOLVING = 'DISABLE_UPSOLVING',
   PARTICIPANT_JOIN = 'PARTICIPANT_JOIN',
+  STAFF_TASK_TAKEN = 'STAFF_TASK_TAKEN',
+  STAFF_TASK_RELEASED = 'STAFF_TASK_RELEASED',
+  STAFF_TASK_COMPLETED = 'STAFF_TASK_COMPLETED',
+  STAFF_TASK_CANCELLED = 'STAFF_TASK_CANCELLED',
+  STAFF_TASK_REOPENED = 'STAFF_TASK_REOPENED',
 }
 
 export interface ContestEvent {
@@ -138,6 +152,11 @@ export interface ContestBaseDocument {
   tags: string[],
   groups: Record<string, ContestGroup>,
   events: ContestEvent[],
+  // the staff of the contest (runners): they see and act on the staff task queue only, nothing else of the contest
+  // management. Not in EntityMembers, the other entities have no staff
+  staff?: { [key: string]: EntityUsersMemberUserData },
+  // by participant (user or team) id
+  participantsData?: Record<string, ContestParticipantData>,
 }
 
 export type ContestMembersResponse = {
