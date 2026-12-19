@@ -1,6 +1,7 @@
 import {
   CodeRunStatusWebSocketResponseEventDto,
   ContestChangesWebSocketResponseEventDto,
+  ContestStaffTasksChangesWebSocketResponseEventDto,
   ProblemCrawledWebSocketResponseEventDto,
   SendDataRunCommandWebSocketResponseEventDto,
   SendDataWebSocketResponseEventDto,
@@ -10,6 +11,7 @@ import {
   SubmissionsJudgingScope,
   SubscribeCodeRunStatusWebSocketEventDto,
   SubscribeContestChangesWebSocketEventDto,
+  SubscribeContestStaffTasksWebSocketEventDto,
   SubscribeGetDataWebSocketEventDto,
   SubscribeProblemCrawledWebSocketEventDto,
   SubscribeSubmissionRunStatusWebSocketEventDto,
@@ -18,6 +20,7 @@ import {
   SubscribeUserNotificationWebsocketEventDto,
   UnsubscribeCodeRunStatusWebSocketEventDto,
   UnsubscribeContestChangesWebSocketEventDto,
+  UnsubscribeContestStaffTasksWebSocketEventDto,
   UnsubscribeGetDataWebSocketEventDto,
   UnsubscribeProblemCrawledWebSocketEventDto,
   UnsubscribeSubmissionRunStatusWebSocketEventDto,
@@ -121,6 +124,16 @@ export const isSubscribeContestChangesWebSocketEventDto = (event: any): event is
 export const isUnsubscribeContestChangesWebSocketEventDto = (event: any): event is UnsubscribeContestChangesWebSocketEventDto => {
   return isWebsocketSubscription(event)
     && event?.event === WebSocketSubscriptionEvent.UNSUBSCRIBE_CONTEST_CHANGES;
+};
+
+export const isSubscribeContestStaffTasksWebSocketEventDto = (event: any): event is SubscribeContestStaffTasksWebSocketEventDto => {
+  return isWebsocketSubscription(event)
+    && event?.event === WebSocketSubscriptionEvent.SUBSCRIBE_CONTEST_STAFF_TASKS;
+};
+
+export const isUnsubscribeContestStaffTasksWebSocketEventDto = (event: any): event is UnsubscribeContestStaffTasksWebSocketEventDto => {
+  return isWebsocketSubscription(event)
+    && event?.event === WebSocketSubscriptionEvent.UNSUBSCRIBE_CONTEST_STAFF_TASKS;
 };
 
 export const isSubscribeUserNotificationWebSocketEventDto = (event: any): event is SubscribeUserNotificationWebsocketEventDto => {
@@ -232,6 +245,12 @@ export const isContestChangesWebSocketResponseEventDto = (event: any): event is 
     && !!event?.content;
 };
 
+export const isContestStaffTasksChangesWebSocketResponseEventDto = (event: any): event is ContestStaffTasksChangesWebSocketResponseEventDto => {
+  return isWebSocketResponseEventDto(event)
+    && event?.event === WebSocketResponseEvent.CONTEST_STAFF_TASKS_CHANGES
+    && !!event?.content;
+};
+
 export const isUserNotificationWebSocketResponseEventDto = (event: any): event is UserNotificationWebSocketResponseEventDto => {
   return [
       WebSocketResponseEvent.USER_NOTIFICATION_SUBMISSION,
@@ -280,6 +299,9 @@ export const getWebSocketResponseEventKeyOfResponse = (response: WebSocketRespon
   if (isContestChangesWebSocketResponseEventDto(response)) {
     return getWebSocketResponseEventKey(WebSocketResponseEvent.CONTEST_CHANGES, clientId, response.content.contestKey);
   }
+  if (isContestStaffTasksChangesWebSocketResponseEventDto(response)) {
+    return getWebSocketResponseEventKey(WebSocketResponseEvent.CONTEST_STAFF_TASKS_CHANGES, clientId, response.content.contestKey);
+  }
   if (isProblemCrawledWebSocketResponseEventDto(response)) {
     return getWebSocketResponseEventKey(WebSocketResponseEvent.PROBLEM_CRAWLED, clientId, response.content.problemKey);
   }
@@ -314,6 +336,9 @@ export const getChannelOfWebSocketSubscribeEvent = (event: WebSocketSubscribeEve
   if (isSubscribeContestChangesWebSocketEventDto(event) || isSubscribeSubmissionsCrawlWebSocketEventDto(event)) {
     return CHANNEL_CONTEST(event.contestKey, ContestChannelRole.SPECTATORS);
   }
+  if (isSubscribeContestStaffTasksWebSocketEventDto(event)) {
+    return CHANNEL_CONTEST(event.contestKey, ContestChannelRole.STAFF);
+  }
   if (isSubscribeSubmissionsJudgingWebSocketEventDto(event)) {
     // the judging start/end is published on the spectators channel when it is visible to everyone; the hidden ones
     // (frozen / quiet contests) arrive by the role channels of the contest (managers) and the private user channel
@@ -334,7 +359,11 @@ export const getChannelOfWebSocketSubscribeEvent = (event: WebSocketSubscribeEve
  * Contest whose role channels the client needs (the API grants them when the token is requested with this contest).
  */
 export const getContestKeyOfWebSocketSubscribeEvent = (event: WebSocketSubscribeEventDto): string | null => {
-  if (isSubscribeContestChangesWebSocketEventDto(event) || isSubscribeSubmissionsCrawlWebSocketEventDto(event)) {
+  if (
+    isSubscribeContestChangesWebSocketEventDto(event)
+    || isSubscribeContestStaffTasksWebSocketEventDto(event)
+    || isSubscribeSubmissionsCrawlWebSocketEventDto(event)
+  ) {
     return event.contestKey;
   }
   if (isSubscribeSubmissionsJudgingWebSocketEventDto(event) && 'contestKey' in event && event.contestKey) {

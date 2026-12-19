@@ -32,7 +32,7 @@ export interface UpsertContestProblemDto extends Omit<ContestProblem, 'id' | 'pr
 
 export interface UpsertContestDto extends Omit<ContestBaseDocument, 'key' | 'members' | 'problems' | 'settings' | 'events' | 'staff'> {
   members: EntityMembersDto,
-  // user ids of the staff of the contest; missing: unchanged
+  // user keys (getUserKey(nickname, organizationKey)) of the staff of the contest, as the members; missing: unchanged
   staff?: string[],
   problems: { [key: string]: UpsertContestProblemDto },
   settings: Omit<ContestSettings, 'locked'>,

@@ -23,6 +23,9 @@ export enum WebSocketSubscriptionEvent {
   SUBSCRIBE_CONTEST_CHANGES = 'SUBSCRIBE_CONTEST_CHANGES',
   UNSUBSCRIBE_CONTEST_CHANGES = 'UNSUBSCRIBE_CONTEST_CHANGES',
 
+  SUBSCRIBE_CONTEST_STAFF_TASKS = 'SUBSCRIBE_CONTEST_STAFF_TASKS',
+  UNSUBSCRIBE_CONTEST_STAFF_TASKS = 'UNSUBSCRIBE_CONTEST_STAFF_TASKS',
+
   SUBSCRIBE_USER_NOTIFICATION = 'SUBSCRIBE_USER_NOTIFICATION',
   UNSUBSCRIBE_USER_NOTIFICATION = 'UNSUBSCRIBE_USER_NOTIFICATION',
 
@@ -39,6 +42,8 @@ export enum WebSocketResponseEvent {
   PROBLEM_CRAWLED = 'PROBLEM_CRAWLED',
   SUBMISSIONS_CRAWL = 'SUBMISSIONS_CRAWL',
   CONTEST_CHANGES = 'CONTEST_CHANGES',
+  // the staff task queue of a contest changed (a task was created, taken, completed...): reload it
+  CONTEST_STAFF_TASKS_CHANGES = 'CONTEST_STAFF_TASKS_CHANGES',
   USER_NOTIFICATION_ = 'USER_NOTIFICATION_',
   USER_NOTIFICATION_SUBMISSION = 'USER_NOTIFICATION_SUBMISSION',
   USER_NOTIFICATION_CONTEST_CLARIFICATION = 'USER_NOTIFICATION_CONTEST_CLARIFICATION',
@@ -54,6 +59,8 @@ export type WebSocketResponseEventKey = `${WebSocketResponseEvent}-${ClientId}-$
  * Each role has its own Ably channel: `contest:{contestKey}:{role}` (see `CHANNEL_CONTEST`).
  * The inclusions follow `getContestAccessPermissions`:
  *   spectators ⊇ managers ⊇ administrators, spectators ⊇ participants, spectators ⊇ guests
+ * `staff` is outside that chain: it is not a spectator, its channel carries only the staff task queue and the API
+ * grants it to the staff members and to the managers (and administrators) of the contest.
  */
 export enum ContestChannelRole {
   ADMINISTRATORS = 'administrators',
@@ -61,6 +68,7 @@ export enum ContestChannelRole {
   PARTICIPANTS = 'participants',
   GUESTS = 'guests',
   SPECTATORS = 'spectators',
+  STAFF = 'staff',
 }
 
 /**

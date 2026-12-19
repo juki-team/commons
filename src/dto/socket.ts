@@ -79,6 +79,16 @@ export interface UnsubscribeContestChangesWebSocketEventDto extends WebsocketSub
   contestKey: string,
 }
 
+export interface SubscribeContestStaffTasksWebSocketEventDto extends WebsocketSubscription {
+  event: WebSocketSubscriptionEvent.SUBSCRIBE_CONTEST_STAFF_TASKS,
+  contestKey: string,
+}
+
+export interface UnsubscribeContestStaffTasksWebSocketEventDto extends WebsocketSubscription {
+  event: WebSocketSubscriptionEvent.UNSUBSCRIBE_CONTEST_STAFF_TASKS,
+  contestKey: string,
+}
+
 export interface SubscribeUserNotificationWebsocketEventDto extends WebsocketSubscription {
   event: WebSocketSubscriptionEvent.SUBSCRIBE_USER_NOTIFICATION,
   userKey: string,
@@ -110,6 +120,7 @@ export type WebSocketSubscribeEventDto =
   | SubscribeProblemCrawledWebSocketEventDto
   | SubscribeSubmissionsCrawlWebSocketEventDto
   | SubscribeContestChangesWebSocketEventDto
+  | SubscribeContestStaffTasksWebSocketEventDto
   | SubscribeUserNotificationWebsocketEventDto
   | SubscribeSubmissionsJudgingWebSocketEventDto;
 
@@ -120,6 +131,7 @@ export type WebSocketUnsubscribeEventDto =
   | UnsubscribeProblemCrawledWebSocketEventDto
   | UnsubscribeSubmissionsCrawlWebSocketEventDto
   | UnsubscribeContestChangesWebSocketEventDto
+  | UnsubscribeContestStaffTasksWebSocketEventDto
   | UnsubscribeUserNotificationWebSocketEventDto
   | UnsubscribeSubmissionsJudgingWebSocketEventDto;
 
@@ -218,6 +230,15 @@ export interface ContestChangesWebSocketResponseEventDto extends WebSocketRespon
   },
 }
 
+// published on the staff channel of the contest (`CHANNEL_CONTEST(key, ContestChannelRole.STAFF)`), never on the
+// spectators one: the participants must not see the queue
+export interface ContestStaffTasksChangesWebSocketResponseEventDto extends WebSocketResponse {
+  event: WebSocketResponseEvent.CONTEST_STAFF_TASKS_CHANGES,
+  content: {
+    contestKey: string,
+  },
+}
+
 export interface UserNotificationWebSocketResponseEventDto extends WebSocketResponse {
   event: WebSocketResponseEvent.USER_NOTIFICATION_SUBMISSION | WebSocketResponseEvent.USER_NOTIFICATION_CONTEST_CLARIFICATION,
   content: any,
@@ -255,6 +276,7 @@ export type WebSocketResponseEventDto =
   | ProblemCrawledWebSocketResponseEventDto
   | SubmissionsCrawlWebSocketResponseEventDto
   | ContestChangesWebSocketResponseEventDto
+  | ContestStaffTasksChangesWebSocketResponseEventDto
   | SendDataRunCommandWebSocketResponseEventDto
   | UserNotificationSubmissionWebSocketResponseEventDto
   | UserNotificationContestClarificationWebSocketResponseEventDto
